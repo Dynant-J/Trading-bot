@@ -33,9 +33,9 @@ strategy:
   fast_ma: 20
   slow_ma: 50
   rsi_period: 14
-  rsi_oversold: 40
-  rsi_overbought: 60
-  min_confidence: 0.40
+  rsi_oversold: 30
+  rsi_overbought: 70
+  min_confidence: 0.55
 
 # Risk management
 risk:
