@@ -89,10 +89,11 @@ async function loadStatus(){
   try{
     const r=await fetch('/api/status');
     const d=await r.json();
+    if(!d.ok && d.error){ document.getElementById('st').textContent='Fout: '+d.error; return; }
     document.getElementById('eq').textContent='$'+Number(d.equity||100000).toLocaleString('en-US',{minimumFractionDigits:2});
     document.getElementById('st').textContent='Return: '+(d.return_pct||0).toFixed(2)+'% · Posities: '+(d.open_positions||0);
   }catch(e){
-    document.getElementById('st').textContent='Status niet beschikbaar';
+    document.getElementById('st').textContent='Status niet beschikbaar ('+(e.message||'fout')+')';
   }
   btn.textContent='Status laden';
 }
@@ -103,20 +104,33 @@ async function loadStatus(){
 
 @app.get("/api/status")
 async def api_status():
-    """JSON status for AJAX refresh."""
-    agent = get_agent()
-    summary = agent.portfolio.summary()
-    return {
-        "equity": summary["equity"],
-        "cash": summary["cash"],
-        "return_pct": summary["return_pct"],
-        "open_positions": summary["open_positions"],
-        "positions": summary["positions"],
-        "total_trades": summary["total_trades"],
-        "halted": agent.risk.halted,
-        "halt_reason": agent.risk.halt_reason,
-        "mode": agent.mode,
-    }
+    """JSON status – never crashes the endpoint."""
+    try:
+        agent = get_agent()
+        s = agent.portfolio.summary()
+        return {
+            "equity": float(s.get("equity", 100000)),
+            "cash": float(s.get("cash", 100000)),
+            "return_pct": float(s.get("return_pct", 0)),
+            "open_positions": int(s.get("open_positions", 0)),
+            "total_trades": int(s.get("total_trades", 0)),
+            "halted": bool(getattr(agent.risk, "halted", False)),
+            "mode": "paper",
+            "ok": True,
+        }
+    except Exception as e:
+        logger.error(f"Status endpoint error: {e}")
+        return {
+            "equity": 100000.0,
+            "cash": 100000.0,
+            "return_pct": 0.0,
+            "open_positions": 0,
+            "total_trades": 0,
+            "halted": False,
+            "mode": "paper",
+            "ok": False,
+            "error": str(e)[:200],
+        }
 
 
 @app.post("/api/run-cycle")
