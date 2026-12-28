@@ -45,26 +45,40 @@ _running_cycle = False
 def get_agent() -> TradingAgent:
     global _agent
     if _agent is None:
-        _agent = TradingAgent()
+        try:
+            # Ensure dirs exist before agent init
+            for d in ["data/cache", "data/portfolio", "data/equity", "data/trades", "logs"]:
+                Path(d).mkdir(parents=True, exist_ok=True)
+            _agent = TradingAgent()
+        except Exception as e:
+            logger.error(f"Failed to initialize TradingAgent: {e}")
+            raise
     return _agent
 
 
 @app.get("/", response_class=HTMLResponse)
 async def dashboard(request: Request):
     """Main mobile dashboard."""
-    agent = get_agent()
-    summary = agent.portfolio.summary()
-    return templates.TemplateResponse(
-        "dashboard.html",
-        {
-            "request": request,
-            "summary": summary,
-            "halted": agent.risk.halted,
-            "halt_reason": agent.risk.halt_reason,
-            "symbols": agent.symbols,
-            "mode": agent.mode,
-        },
-    )
+    try:
+        agent = get_agent()
+        summary = agent.portfolio.summary()
+        return templates.TemplateResponse(
+            "dashboard.html",
+            {
+                "request": request,
+                "summary": summary,
+                "halted": agent.risk.halted,
+                "halt_reason": agent.risk.halt_reason,
+                "symbols": agent.symbols,
+                "mode": agent.mode,
+            },
+        )
+    except Exception as e:
+        logger.error(f"Dashboard error: {e}")
+        return HTMLResponse(
+            f"<h1>Trading Lab</h1><p>Paper mode is starting. Error: {str(e)[:200]}</p><p>Refresh in 30 seconds.</p>",
+            status_code=500,
+        )
 
 
 @app.get("/api/status")
