@@ -85,9 +85,9 @@ body{font-family:-apple-system,system-ui,sans-serif;background:#0f172a;color:#f1
 <script>
 async function loadStatus(){
   const btn=document.querySelector('.btn');
-  btn.textContent='Laden…';
+  btn.textContent='Laden…'; document.getElementById('st').textContent='Ophalen…';
   try{
-    const r=await fetch('/api/status');
+    const r=await fetch(window.location.origin + '/api/status');
     const d=await r.json();
     if(!d.ok && d.error){ document.getElementById('st').textContent='Fout: '+d.error; return; }
     document.getElementById('eq').textContent='$'+Number(d.equity||100000).toLocaleString('en-US',{minimumFractionDigits:2});
