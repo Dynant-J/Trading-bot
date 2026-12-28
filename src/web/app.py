@@ -58,39 +58,47 @@ def get_agent() -> TradingAgent:
 
 @app.get("/", response_class=HTMLResponse)
 async def dashboard(request: Request):
-    """Main mobile dashboard."""
-    try:
-        agent = get_agent()
-        s = agent.portfolio.summary()
-        positions = []
-        for sym, p in s.get("positions", {}).items():
-            pnl_pct = p.get("uPnL_pct", 0)
-            positions.append({
-                "symbol": sym,
-                "qty": int(p.get("qty", 0)),
-                "entry": round(p.get("entry", 0), 2),
-                "pnl": round(p.get("uPnL", 0), 0),
-                "pnl_pct": f"{pnl_pct:+.1f}",
-                "cls": "pos" if pnl_pct >= 0 else "neg",
-            })
-        return templates.TemplateResponse(
-            "dashboard.html",
-            {
-                "request": request,
-                "equity_fmt": f"${s.get('equity', 0):,.2f}",
-                "return_fmt": f"{s.get('return_pct', 0):+.2f}%",
-                "return_class": "pos" if s.get("return_pct", 0) >= 0 else "neg",
-                "cash_fmt": f"${s.get('cash', 0):,.0f}",
-                "open_positions": s.get("open_positions", 0),
-                "positions": positions,
-            },
-        )
-    except Exception as e:
-        logger.error(f"Dashboard error: {e}")
-        return HTMLResponse(
-            f"<h1>Trading Lab</h1><p>Error: {str(e)[:300]}</p><p><a href='/'>Retry</a></p>",
-            status_code=500,
-        )
+    """Static mobile dashboard that never crashes."""
+    return HTMLResponse("""<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Trading Lab · Paper</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;background:#0f172a;color:#f1f5f9;margin:0;padding:20px 16px 100px;}
+.card{background:#1e293b;border-radius:16px;padding:24px;text-align:center;margin-bottom:16px;}
+.big{font-size:2.2rem;font-weight:700;}
+.btn{position:fixed;bottom:20px;left:16px;right:16px;background:#3b82f6;color:#fff;border:none;border-radius:12px;padding:16px;font-size:1.05rem;font-weight:600;}
+.status{color:#94a3b8;font-size:0.9rem;margin-top:8px;}
+</style>
+</head>
+<body>
+<h2>Trading Lab <span style="background:#166534;color:#bbf7d0;padding:2px 8px;border-radius:8px;font-size:0.7rem;">PAPER</span></h2>
+<div class="card">
+  <div style="color:#94a3b8;font-size:0.85rem;">Portfolio waarde</div>
+  <div class="big" id="eq">$100,000.00</div>
+  <div class="status" id="st">Klaar voor paper trading</div>
+</div>
+<p style="text-align:center;color:#94a3b8;">De bot draait in de cloud.<br>Geen echt geld wordt gebruikt.</p>
+<button class="btn" onclick="loadStatus()">Status laden</button>
+<script>
+async function loadStatus(){
+  const btn=document.querySelector('.btn');
+  btn.textContent='Laden…';
+  try{
+    const r=await fetch('/api/status');
+    const d=await r.json();
+    document.getElementById('eq').textContent='$'+Number(d.equity||100000).toLocaleString('en-US',{minimumFractionDigits:2});
+    document.getElementById('st').textContent='Return: '+(d.return_pct||0).toFixed(2)+'% · Posities: '+(d.open_positions||0);
+  }catch(e){
+    document.getElementById('st').textContent='Status niet beschikbaar';
+  }
+  btn.textContent='Status laden';
+}
+</script>
+</body>
+</html>""")
 
 
 @app.get("/api/status")
