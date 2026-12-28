@@ -79,10 +79,18 @@ class DualMARSIStrategy(Strategy):
 
             ind = self._compute_indicators(df)
             last = ind.iloc[-1]
-            prev = ind.iloc[-2]
 
-            price = float(last["close"])
-            rsi = float(last["rsi"]) if pd.notna(last["rsi"]) else 50.0
+            def _s(x):
+                if hasattr(x, "iloc"):
+                    return float(x.iloc[0]) if pd.notna(x.iloc[0]) else 0.0
+                return float(x) if pd.notna(x) else 0.0
+
+            price = _s(last["close"])
+            rsi = _s(last["rsi"]) or 50.0
+            cross_up = bool(_s(last["cross_up"]))
+            cross_down = bool(_s(last["cross_down"]))
+            sma_fast = _s(last["sma_fast"])
+            sma_slow = _s(last["sma_slow"])
             has_position = current_positions.get(symbol, 0.0) != 0.0
 
             action = SignalAction.HOLD
@@ -90,16 +98,16 @@ class DualMARSIStrategy(Strategy):
             reason = "no clear signal"
 
             # Strong bullish crossover
-            if last["cross_up"] and rsi < self.rsi_overbought:
+            if cross_up and rsi < self.rsi_overbought:
                 action = SignalAction.BUY
                 # Confidence based on RSI distance from overbought + MA separation
-                ma_sep = abs(last["sma_fast"] - last["sma_slow"]) / price
+                ma_sep = abs(sma_fast - sma_slow) / price if price else 0
                 conf = 0.55 + min(0.35, (self.rsi_overbought - rsi) / 100) + min(0.1, ma_sep * 50)
                 confidence = min(0.95, conf)
                 reason = f"bullish MA cross + RSI={rsi:.1f}"
 
             # Bearish crossover or overbought while long
-            elif last["cross_down"] or (has_position and rsi > self.rsi_overbought):
+            elif cross_down or (has_position and rsi > self.rsi_overbought):
                 action = SignalAction.SELL if has_position else SignalAction.HOLD
                 conf = 0.55 + min(0.35, (rsi - self.rsi_oversold) / 100)
                 confidence = min(0.95, conf)
@@ -109,7 +117,7 @@ class DualMARSIStrategy(Strategy):
             elif (
                 not has_position
                 and rsi < self.rsi_oversold
-                and last["sma_fast"] > last["sma_slow"]
+                and sma_fast > sma_slow
             ):
                 action = SignalAction.BUY
                 confidence = 0.60 + (self.rsi_oversold - rsi) / 100
@@ -125,8 +133,8 @@ class DualMARSIStrategy(Strategy):
                         reason=reason,
                         metadata={
                             "rsi": rsi,
-                            "sma_fast": float(last["sma_fast"]),
-                            "sma_slow": float(last["sma_slow"]),
+                            "sma_fast": sma_fast,
+                            "sma_slow": sma_slow,
                         },
                     )
                 )
