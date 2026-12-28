@@ -61,22 +61,34 @@ async def dashboard(request: Request):
     """Main mobile dashboard."""
     try:
         agent = get_agent()
-        summary = agent.portfolio.summary()
+        s = agent.portfolio.summary()
+        positions = []
+        for sym, p in s.get("positions", {}).items():
+            pnl_pct = p.get("uPnL_pct", 0)
+            positions.append({
+                "symbol": sym,
+                "qty": int(p.get("qty", 0)),
+                "entry": round(p.get("entry", 0), 2),
+                "pnl": round(p.get("uPnL", 0), 0),
+                "pnl_pct": f"{pnl_pct:+.1f}",
+                "cls": "pos" if pnl_pct >= 0 else "neg",
+            })
         return templates.TemplateResponse(
             "dashboard.html",
             {
                 "request": request,
-                "summary": summary,
-                "halted": agent.risk.halted,
-                "halt_reason": agent.risk.halt_reason,
-                "symbols": agent.symbols,
-                "mode": agent.mode,
+                "equity_fmt": f"${s.get('equity', 0):,.2f}",
+                "return_fmt": f"{s.get('return_pct', 0):+.2f}%",
+                "return_class": "pos" if s.get("return_pct", 0) >= 0 else "neg",
+                "cash_fmt": f"${s.get('cash', 0):,.0f}",
+                "open_positions": s.get("open_positions", 0),
+                "positions": positions,
             },
         )
     except Exception as e:
         logger.error(f"Dashboard error: {e}")
         return HTMLResponse(
-            f"<h1>Trading Lab</h1><p>Paper mode is starting. Error: {str(e)[:200]}</p><p>Refresh in 30 seconds.</p>",
+            f"<h1>Trading Lab</h1><p>Error: {str(e)[:300]}</p><p><a href='/'>Retry</a></p>",
             status_code=500,
         )
 

@@ -2,342 +2,41 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Trading Lab" />
-  <meta name="theme-color" content="#0f172a" />
   <title>Trading Lab · Paper</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --green: #22c55e;
-      --red: #ef4444;
-      --blue: #3b82f6;
-      --amber: #f59e0b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      min-height: -webkit-fill-available;
-      -webkit-tap-highlight-color: transparent;
-    }
-    body { padding: 0 0 100px 0; }
-
-    .header {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 14px 16px 12px;
-      border-bottom: 1px solid var(--border);
-      padding-top: max(14px, env(safe-area-inset-top));
-    }
-    .header h1 {
-      font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em;
-    }
-    .badge {
-      display: inline-block; font-size: 0.65rem; font-weight: 600;
-      padding: 2px 8px; border-radius: 999px; background: #166534; color: #bbf7d0;
-      margin-left: 6px; vertical-align: middle;
-    }
-    .subtitle { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
-
-    .container { padding: 16px; max-width: 480px; margin: 0 auto; }
-
-    .equity-card {
-      background: linear-gradient(145deg, #1e293b, #0f172a);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
-      text-align: center;
-    }
-    .equity-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .equity-value { font-size: 2.1rem; font-weight: 700; letter-spacing: -0.03em; margin: 4px 0; }
-    .equity-return { font-size: 1rem; font-weight: 600; }
-    .equity-return.pos { color: var(--green); }
-    .equity-return.neg { color: var(--red); }
-    .equity-meta {
-      display: flex; justify-content: space-around;
-      margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
-      font-size: 0.8rem;
-    }
-    .equity-meta div { text-align: center; }
-    .equity-meta .label { color: var(--muted); font-size: 0.7rem; }
-    .equity-meta .val { font-weight: 600; margin-top: 2px; }
-
-    .section-title {
-      font-size: 0.8rem; font-weight: 600; color: var(--muted);
-      text-transform: uppercase; letter-spacing: 0.04em;
-      margin: 20px 0 10px; padding-left: 2px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-    .pos-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .pos-row:last-child { border-bottom: none; }
-    .pos-sym { font-weight: 700; font-size: 1rem; }
-    .pos-qty { font-size: 0.75rem; color: var(--muted); }
-    .pos-pnl { text-align: right; }
-    .pos-pnl .pct { font-weight: 700; font-size: 1rem; }
-    .pos-pnl .abs { font-size: 0.75rem; color: var(--muted); }
-    .pos { color: var(--green); }
-    .neg { color: var(--red); }
-
-    .empty {
-      padding: 28px 16px; text-align: center; color: var(--muted); font-size: 0.9rem;
-    }
-
-    .actions {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 12px 16px;
-      padding-bottom: max(12px, env(safe-area-inset-bottom));
-      border-top: 1px solid var(--border);
-      display: flex; gap: 10px;
-    }
-    .btn {
-      flex: 1; border: none; border-radius: 12px;
-      padding: 14px 12px; font-size: 0.95rem; font-weight: 600;
-      font-family: inherit; cursor: pointer;
-      -webkit-appearance: none; appearance: none;
-      transition: opacity 0.15s, transform 0.1s;
-    }
-    .btn:active { transform: scale(0.97); opacity: 0.85; }
-    .btn-primary { background: var(--blue); color: white; }
-    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
-    .btn:disabled { opacity: 0.5; pointer-events: none; }
-
-    .toast {
-      position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
-      background: #1e293b; border: 1px solid var(--border);
-      color: var(--text); padding: 10px 18px; border-radius: 10px;
-      font-size: 0.85rem; z-index: 100; opacity: 0; transition: opacity 0.25s;
-      pointer-events: none; max-width: 90%;
-    }
-    .toast.show { opacity: 1; }
-
-    .halt-banner {
-      background: #7f1d1d; color: #fecaca; padding: 10px 16px;
-      font-size: 0.8rem; text-align: center; font-weight: 500;
-    }
-
-    .trade-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 16px; border-bottom: 1px solid var(--border);
-      font-size: 0.85rem;
-    }
-    .trade-row:last-child { border-bottom: none; }
-    .side-buy { color: var(--green); font-weight: 700; }
-    .side-sell { color: var(--red); font-weight: 700; }
-
-    .spinner {
-      display: inline-block; width: 16px; height: 16px;
-      border: 2px solid rgba(255,255,255,0.3); border-top-color: white;
-      border-radius: 50%; animation: spin 0.7s linear infinite;
-      vertical-align: middle; margin-right: 6px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .refresh-hint {
-      text-align: center; font-size: 0.7rem; color: var(--muted);
-      margin-top: 8px;
-    }
+    body { font-family: -apple-system, system-ui, sans-serif; background:#0f172a; color:#f1f5f9; margin:0; padding:16px 16px 90px; }
+    .card { background:#1e293b; border-radius:16px; padding:20px; margin-bottom:16px; text-align:center; }
+    .big { font-size:2rem; font-weight:700; }
+    .pos { color:#22c55e; } .neg { color:#ef4444; }
+    .row { display:flex; justify-content:space-between; padding:12px 0; border-bottom:1px solid #334155; }
+    .btn { position:fixed; bottom:16px; left:16px; right:16px; background:#3b82f6; color:white; border:none; border-radius:12px; padding:16px; font-size:1rem; font-weight:600; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1>Trading Lab <span class="badge">PAPER</span></h1>
-    <div class="subtitle">Autonomous AI · alleen simulatie</div>
+  <h2>Trading Lab <small style="background:#166534;padding:2px 8px;border-radius:8px;font-size:0.7rem;">PAPER</small></h2>
+  <div class="card">
+    <div style="color:#94a3b8;font-size:0.8rem;">Portfolio</div>
+    <div class="big" id="equity">{{ equity_fmt }}</div>
+    <div class="{{ return_class }}" id="return">{{ return_fmt }}</div>
+    <div style="margin-top:12px;font-size:0.85rem;">Cash: <span id="cash">{{ cash_fmt }}</span> · Posities: {{ open_positions }}</div>
   </div>
 
-  {% if halted %}
-  <div class="halt-banner">⚠ Risk halt: {{ halt_reason }}</div>
-  {% endif %}
-
-  <div class="container">
-    <div class="equity-card">
-      <div class="equity-label">Portfolio waarde</div>
-      <div class="equity-value" id="equity">${{ "{:,.2f}".format(summary.equity) }}</div>
-      <div class="equity-return {% if summary.return_pct >= 0 %}pos{% else %}neg{% endif %}" id="return">
-        {{ "%+.2f"|format(summary.return_pct) }}%
+  <h3 style="color:#94a3b8;font-size:0.8rem;">Posities</h3>
+  <div id="positions">
+    {% if positions %}
+      {% for p in positions %}
+      <div class="row">
+        <div><b>{{ p.symbol }}</b><br><small>{{ p.qty }} @ ${{ p.entry }}</small></div>
+        <div style="text-align:right;" class="{{ p.cls }}">{{ p.pnl_pct }}%<br><small>${{ p.pnl }}</small></div>
       </div>
-      <div class="equity-meta">
-        <div>
-          <div class="label">Cash</div>
-          <div class="val" id="cash">${{ "{:,.0f}".format(summary.cash) }}</div>
-        </div>
-        <div>
-          <div class="label">Posities</div>
-          <div class="val" id="pos-count">{{ summary.open_positions }}</div>
-        </div>
-        <div>
-          <div class="label">Trades</div>
-          <div class="val" id="trade-count">{{ summary.total_trades }}</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="section-title">Open posities</div>
-    <div class="card" id="positions">
-      {% if summary.positions %}
-        {% for sym, p in summary.positions.items() %}
-        <div class="pos-row">
-          <div>
-            <div class="pos-sym">{{ sym }}</div>
-            <div class="pos-qty">{{ "%.0f"|format(p.qty) }} aandelen · ${{ "%.2f"|format(p.entry) }}</div>
-          </div>
-          <div class="pos-pnl">
-            <div class="pct {% if p.uPnL_pct >= 0 %}pos{% else %}neg{% endif %}">
-              {{ "%+.1f"|format(p.uPnL_pct) }}%
-            </div>
-            <div class="abs">${{ "%+.0f"|format(p.uPnL) }}</div>
-          </div>
-        </div>
-        {% endfor %}
-      {% else %}
-        <div class="empty">Geen open posities</div>
-      {% endif %}
-    </div>
-
-    <div class="section-title">Recente trades</div>
-    <div class="card" id="trades">
-      <div class="empty">Laden…</div>
-    </div>
-
-    <p class="refresh-hint">Automatisch ververst elke 30s · Pull to refresh werkt niet, gebruik knoppen</p>
+      {% endfor %}
+    {% else %}
+      <div style="color:#94a3b8;text-align:center;padding:20px;">Geen open posities</div>
+    {% endif %}
   </div>
 
-  <div class="actions">
-    <button class="btn btn-secondary" id="btn-refresh" onclick="refreshStatus()">Ververs</button>
-    <button class="btn btn-primary" id="btn-cycle" onclick="runCycle()">
-      Run cycle
-    </button>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script>
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2800);
-    }
-
-    function fmt(n) {
-      return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    async function refreshStatus() {
-      try {
-        const res = await fetch('/api/status');
-        const d = await res.json();
-        document.getElementById('equity').textContent = '$' + fmt(d.equity);
-        const ret = document.getElementById('return');
-        ret.textContent = (d.return_pct >= 0 ? '+' : '') + d.return_pct.toFixed(2) + '%';
-        ret.className = 'equity-return ' + (d.return_pct >= 0 ? 'pos' : 'neg');
-        document.getElementById('cash').textContent = '$' + Math.round(d.cash).toLocaleString();
-        document.getElementById('pos-count').textContent = d.open_positions;
-        document.getElementById('trade-count').textContent = d.total_trades;
-
-        // Positions
-        const posEl = document.getElementById('positions');
-        if (Object.keys(d.positions).length === 0) {
-          posEl.innerHTML = '<div class="empty">Geen open posities</div>';
-        } else {
-          let html = '';
-          for (const [sym, p] of Object.entries(d.positions)) {
-            const cls = p.uPnL_pct >= 0 ? 'pos' : 'neg';
-            html += `<div class="pos-row">
-              <div><div class="pos-sym">${sym}</div>
-              <div class="pos-qty">${Math.round(p.qty)} aandelen · $${p.entry.toFixed(2)}</div></div>
-              <div class="pos-pnl">
-                <div class="pct ${cls}">${p.uPnL_pct >= 0 ? '+' : ''}${p.uPnL_pct.toFixed(1)}%</div>
-                <div class="abs">$${p.uPnL >= 0 ? '+' : ''}${Math.round(p.uPnL)}</div>
-              </div></div>`;
-          }
-          posEl.innerHTML = html;
-        }
-        loadTrades();
-      } catch (e) {
-        showToast('Kon status niet laden');
-      }
-    }
-
-    async function loadTrades() {
-      try {
-        const res = await fetch('/api/trades?limit=8');
-        const trades = await res.json();
-        const el = document.getElementById('trades');
-        if (!trades.length) {
-          el.innerHTML = '<div class="empty">Nog geen trades</div>';
-          return;
-        }
-        el.innerHTML = trades.map(t => {
-          const sideCls = t.side === 'BUY' ? 'side-buy' : 'side-sell';
-          const time = t.timestamp ? t.timestamp.slice(0, 16).replace('T', ' ') : '';
-          return `<div class="trade-row">
-            <div><span class="${sideCls}">${t.side}</span> ${t.quantity} ${t.symbol}<br>
-            <span style="color:var(--muted);font-size:0.75rem">${time}</span></div>
-            <div style="text-align:right">$${t.price.toFixed(2)}
-            ${t.realized_pnl ? `<br><span class="${t.realized_pnl>=0?'pos':'neg'}">${t.realized_pnl>=0?'+':''}${t.realized_pnl.toFixed(0)}</span>` : ''}
-            </div></div>`;
-        }).join('');
-      } catch (e) {}
-    }
-
-    async function runCycle() {
-      const btn = document.getElementById('btn-cycle');
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner"></span>Bezig…';
-      try {
-        const res = await fetch('/api/run-cycle', { method: 'POST' });
-        const d = await res.json();
-        if (d.ok) {
-          showToast('Cycle gestart – even geduld');
-          // Poll a few times
-          setTimeout(refreshStatus, 4000);
-          setTimeout(refreshStatus, 10000);
-          setTimeout(() => {
-            refreshStatus();
-            btn.disabled = false;
-            btn.textContent = 'Run cycle';
-          }, 15000);
-        } else {
-          showToast(d.message || 'Fout');
-          btn.disabled = false;
-          btn.textContent = 'Run cycle';
-        }
-      } catch (e) {
-        showToast('Netwerkfout');
-        btn.disabled = false;
-        btn.textContent = 'Run cycle';
-      }
-    }
-
-    // Initial + auto refresh
-    loadTrades();
-    setInterval(refreshStatus, 30000);
-  </script>
+  <button class="btn" onclick="location.reload()">Ververs</button>
 </body>
 </html>
