@@ -1,1 +1,75 @@
-PLACEHOLDER_CFG
+# Autonomous AI Trading Lab - Default Configuration
+# Paper trading only. Never use real money without explicit permission.
+
+mode: paper  # paper | live (live requires explicit confirmation)
+
+# Starting capital (paper)
+initial_capital: 100000.0
+currency: USD
+
+# Universe
+symbols:
+  - SPY
+  - QQQ
+  - AAPL
+  - MSFT
+  - GOOGL
+  - AMZN
+  - NVDA
+  - META
+  - TSLA
+  - JPM
+
+# Data settings
+data:
+  provider: yfinance
+  interval: 1d
+  lookback_days: 365
+  cache_dir: data/cache
+
+# Strategy
+strategy:
+  name: dual_ma_rsi
+  fast_ma: 20
+  slow_ma: 50
+  rsi_period: 14
+  rsi_oversold: 35
+  rsi_overbought: 65
+  min_confidence: 0.45
+
+# Risk management
+risk:
+  max_position_pct: 0.10          # max 10% of portfolio per position
+  max_total_exposure: 0.80        # max 80% invested
+  stop_loss_pct: 0.05             # 5% stop loss
+  take_profit_pct: 0.12           # 12% take profit
+  max_daily_loss_pct: 0.03        # circuit breaker: 3% daily loss
+  max_drawdown_pct: 0.15          # max portfolio drawdown before pause
+  trailing_stop_pct: 0.04
+  min_cash_reserve: 0.15          # always keep 15% cash
+
+# Execution (paper)
+execution:
+  slippage_bps: 5                 # 5 basis points simulated slippage
+  commission_per_trade: 0.0       # commission-free like Alpaca
+  fill_probability: 0.98
+  order_type: market
+
+# Agent loop
+agent:
+  cycle_interval_minutes: 60      # how often to re-evaluate (paper)
+  market_hours_only: true         # respect US market hours
+  timezone: America/New_York
+  enable_logging: true
+  log_level: INFO
+
+# Portfolio
+portfolio:
+  rebalance_threshold: 0.05       # rebalance if drift > 5%
+  allow_short: false
+
+# Reporting
+reporting:
+  save_trades: true
+  save_equity_curve: true
+  daily_summary: true
