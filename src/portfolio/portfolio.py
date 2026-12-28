@@ -206,7 +206,7 @@ class Portfolio:
                     "entry": round(p.avg_entry, 2),
                     "price": round(p.current_price, 2),
                     "uPnL": round(p.unrealized_pnl, 2),
-                    "uPnL%": round(p.unrealized_pnl_pct * 100, 2),
+                    "uPnL_pct": round(p.unrealized_pnl_pct * 100, 2),
                 }
                 for s, p in self.positions.items()
             },

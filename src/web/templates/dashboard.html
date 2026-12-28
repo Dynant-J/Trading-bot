@@ -207,8 +207,8 @@
             <div class="pos-qty">{{ "%.0f"|format(p.qty) }} aandelen · ${{ "%.2f"|format(p.entry) }}</div>
           </div>
           <div class="pos-pnl">
-            <div class="pct {% if p['uPnL%'] >= 0 %}pos{% else %}neg{% endif %}">
-              {{ "%+.1f"|format(p['uPnL%']) }}%
+            <div class="pct {% if p.uPnL_pct >= 0 %}pos{% else %}neg{% endif %}">
+              {{ "%+.1f"|format(p.uPnL_pct) }}%
             </div>
             <div class="abs">${{ "%+.0f"|format(p.uPnL) }}</div>
           </div>
@@ -267,12 +267,12 @@
         } else {
           let html = '';
           for (const [sym, p] of Object.entries(d.positions)) {
-            const cls = p['uPnL%'] >= 0 ? 'pos' : 'neg';
+            const cls = p.uPnL_pct >= 0 ? 'pos' : 'neg';
             html += `<div class="pos-row">
               <div><div class="pos-sym">${sym}</div>
               <div class="pos-qty">${Math.round(p.qty)} aandelen · $${p.entry.toFixed(2)}</div></div>
               <div class="pos-pnl">
-                <div class="pct ${cls}">${p['uPnL%'] >= 0 ? '+' : ''}${p['uPnL%'].toFixed(1)}%</div>
+                <div class="pct ${cls}">${p.uPnL_pct >= 0 ? '+' : ''}${p.uPnL_pct.toFixed(1)}%</div>
                 <div class="abs">$${p.uPnL >= 0 ? '+' : ''}${Math.round(p.uPnL)}</div>
               </div></div>`;
           }
